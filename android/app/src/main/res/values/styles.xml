@@ -9,10 +9,19 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
-    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <!--
+        L'interfaccia dell'app è chiara (la dark mode non c'è ancora): barre di
+        sistema bianche con icone scure, anche se il telefono è in tema scuro.
+        La barra di navigazione chiara è in values-v27 (prima di Android 8.1 le
+        sue icone restano bianche, quindi lì resta scura).
+    -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
 

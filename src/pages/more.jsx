@@ -90,7 +90,7 @@ export default function More() {
         <p className="text-sm text-muted-foreground">I tuoi dati sono salvati solo su questo dispositivo. Esporta un backup regolarmente e conservane una copia al sicuro: se disinstalli l'app o perdi il telefono, senza backup i dati vanno persi.</p>
         <Button className="w-full gap-2" onClick={backup} disabled={busy}><Download className="w-4 h-4" /> Esporta backup</Button>
         <Button className="w-full gap-2" variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}><Upload className="w-4 h-4" /> Ripristina backup</Button>
-        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={chooseRestoreFile} />
+        <input ref={fileRef} type="file" accept={Capacitor.isNativePlatform() ? undefined : "application/json,.json"} className="hidden" onChange={chooseRestoreFile} />
       </Card>
       <ConfirmDialog
         open={!!pendingFile}

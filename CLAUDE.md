@@ -17,9 +17,10 @@ Obiettivo: tracciare in modo semplice le spese, che siano giornaliere, periodich
 
 - **Stack:** React 18 + Vite, JSX (niente TypeScript), react-router v6, Tailwind 3 + shadcn/ui, lucide-react, recharts, Capacitor 7.
 - **Repo git:** questa cartella (`app_budget_localfirst`, branch `main`, remote `origin`). Esiste anche un repo git vuoto nella cartella padre `app_budgetNEW`: non usarlo.
-- **Target principale: iOS (iPhone).** L'utente lavora su Windows e **non ha un Mac**. Android è secondario.
-  - Sviluppo e test: `npm run dev` sul PC, poi l'utente apre `http://<IP-PC>:5173` da Safari sull'iPhone (`vite.config.js` ha già `host: '0.0.0.0'`). In Safari l'app usa il ramo **browser** (localStorage), non SQLite.
-  - Build nativa iOS: da decidere più avanti, tra GitHub Actions su runner macOS (o un servizio cloud) con Sideloadly e Apple ID gratuito, oppure Apple Developer con TestFlight. Va fatta almeno una build nativa di prova a metà sviluppo, per verificare SQLite, Share/Filesystem e safe area.
+- **Target principale: Android** (cambio di rotta del 19/12/2026). iOS è in pausa: la cartella `ios/` e il workflow `.github/workflows/ios.yml` restano, ma non si sviluppa per iPhone. L'utente lavora su Windows e **non ha un Mac**.
+  - Sviluppo e test: `npm run dev` sul PC, poi dal telefono `http://<IP-PC>:5173` (`vite.config.js` ha già `host: '0.0.0.0'`). Nel browser l'app usa il ramo **browser** (localStorage), non SQLite.
+  - Build Android in locale con Android Studio (JDK e SDK inclusi): `npm run cap:sync`, poi Run sul telefono via USB (debug USB attivo) oppure `android/gradlew assembleDebug`. Firmare sempre con la stessa chiave (il debug keystore del PC): con una chiave diversa l'aggiornamento richiede di disinstallare, e si perdono i dati locali.
+  - Specifico Android: `MainActivity.java` dà alla WebView i margini di barre di sistema, notch e tastiera da Android 15 (edge-to-edge); tema con barre bianche e icone scure (`values/` e `values-v27/styles.xml`); tasto Indietro gestito da `AndroidBackButton.jsx` + `src/lib/backButton.js` (chiude dialog/pannelli, poi pagina precedente, sulla Home manda l'app in background).
 
 ## Architettura
 
@@ -67,12 +68,12 @@ Obiettivo: tracciare in modo semplice le spese, che siano giornaliere, periodich
   6. ~~Ricerca anche sull'esercente~~ (fatto: cerca in esercente, descrizione e categoria mentre scrivi).
   7. ~~Riga transazione meno affollata su mobile~~ (fatto: tocca la riga per modificare, chip categoria, Elimina nella modifica).
 - ~~**Fase 4, data layer:**~~ (fatto il 24/11/2026: React Query, colonne indicizzate, migrazioni). Design in `docs/superpowers/specs/2026-11-24-fase4-data-layer-design.md`.
-- **Prossimo:** build nativa di prova (in ritardo: serve a verificare SQLite, migrazioni e colonne indicizzate sul telefono).
-- **Rifiniture finali** (l'utente le vuole alla fine, dopo la fase 4): toggle per la dark mode; bundle oltre 500 kB; `npm audit`; valutare `allowBackup` e il permesso `INTERNET` su Android.
+- **Prossimo:** prima build Android sul telefono, per verificare SQLite, migrazioni, colonne indicizzate, barre di sistema e tastiera, tasto Indietro, backup con Share e restore. Poi spostare i dati dal browser con backup e restore.
+- **Rifiniture finali** (l'utente le vuole alla fine, dopo la fase 4): toggle per la dark mode; bundle oltre 500 kB; `npm audit`; valutare `allowBackup` e il permesso `INTERNET` su Android; icona e splash (ora sono quelli di default di Capacitor).
 
 **Evolutive da mostrare all'utente a fine progetto** (non proporle prima):
 - Import dell'estratto conto CSV a fine mese, con confronto nell'app (stesso importo, data entro 2-3 giorni): propone solo le spese mancanti, con esercente precompilato e categoria dedotta dalle `keywords`. Serve un CSV di esempio della banca. L'inserimento manuale quotidiano resta il metodo principale.
-- Comandi Rapidi iOS + Apple Wallet: l'automazione "Transazione" apre l'app con importo ed esercente già compilati. Vale solo per i pagamenti con Apple Pay e richiede la build nativa con uno schema URL. Dettagli da verificare.
+- (Solo iOS, in pausa) Comandi Rapidi iOS + Apple Wallet: l'automazione "Transazione" apre l'app con importo ed esercente già compilati. Vale solo per i pagamenti con Apple Pay e richiede la build nativa con uno schema URL. Dettagli da verificare.
 - Scartato: open banking PSD2, perché richiede un backend o un aggregatore.
 
 Analisi completa iniziale: documento `claude/analisi-app-budget.md` nel Progetto "App Budget" su claude.ai.
